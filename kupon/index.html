@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Купон 💛</title>
+<style>
+  :root { --ink: #3a2a22; --paper: #fffdf8; --bg: #f3e6d6; --red: #c8403a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: "Comic Sans MS", "Segoe UI", system-ui, sans-serif;
+    display: flex; justify-content: center; padding: 28px 18px 40px;
+  }
+  .ticket {
+    position: relative; width: 100%; max-width: 360px;
+    background: var(--paper); border: 3px solid var(--ink); border-radius: 26px;
+    box-shadow: 6px 6px 0 var(--ink); overflow: hidden;
+    animation: pop .5s cubic-bezier(.2,1.4,.4,1) both;
+  }
+  @keyframes pop { from { transform: scale(.85) rotate(-3deg); opacity: 0; } }
+  .top { padding: 22px 22px 6px; text-align: center; }
+  .label { display: inline-block; font-size: 14px; letter-spacing: .2em; text-transform: uppercase;
+           border: 2px solid var(--ink); border-radius: 999px; padding: 4px 14px; }
+  h1 { font-size: 34px; margin: 14px 0 4px; color: var(--red); line-height: 1.1; }
+  .pic { display: block; margin: 10px auto 0; max-width: 78%; max-height: 300px; }
+  .cut { position: relative; height: 0; border-top: 3px dashed var(--ink); margin: 18px 0 0; }
+  .cut::before, .cut::after { content: ""; position: absolute; top: -17px; width: 30px; height: 30px;
+           background: var(--bg); border: 3px solid var(--ink); border-radius: 50%; }
+  .cut::before { left: -18px; } .cut::after { right: -18px; }
+  .bottom { padding: 20px 22px 24px; text-align: center; }
+  .text { font-size: 19px; line-height: 1.45; margin: 0 0 14px; }
+  .small { font-size: 14px; opacity: .7; margin: 0 0 18px; }
+  button {
+    font: inherit; font-size: 18px; color: var(--paper); background: var(--ink);
+    border: 0; border-radius: 999px; padding: 12px 26px; cursor: pointer;
+  }
+  .stamp {
+    position: absolute; top: 38%; left: 50%; transform: translate(-50%, -50%) rotate(-14deg);
+    border: 5px solid var(--red); color: var(--red); border-radius: 14px;
+    font-size: 34px; font-weight: bold; padding: 6px 18px; background: rgba(255,253,248,.85);
+    display: none; letter-spacing: .05em;
+  }
+  .used .stamp { display: block; animation: stamp .35s ease-out both; }
+  .used button { display: none; }
+  @keyframes stamp { from { transform: translate(-50%, -50%) rotate(-14deg) scale(2.2); opacity: 0; } }
+</style>
+</head>
+<body>
+  <div class="ticket" id="t">
+    <div class="top">
+      <span class="label">Купон</span>
+      <h1 id="title"></h1>
+      <img class="pic" id="pic" alt="">
+    </div>
+    <div class="cut"></div>
+    <div class="bottom">
+      <p class="text" id="text"></p>
+      <p class="small">Предъявить Игорю. Срок действия: всегда.</p>
+      <button id="use">Погасить купон</button>
+    </div>
+    <div class="stamp">ПОГАШЕНО</div>
+  </div>
+<script>
+  // Тексты купонов. Правим здесь.
+  var K = {
+    kino: {
+      title: "Вечер кино",
+      text: "Фильм выбираешь ты. Плед, вкусняшки и я прилагаются.",
+      pic: "../img/laugh.png"
+    },
+    poezdka: {
+      title: "Путешествие",
+      text: "Едем вдвоём в соседний город на целый день. Город выбираешь ты.",
+      pic: "../img/hug.png"
+    },
+    massazh: {
+      title: "Массаж",
+      text: "Массаж в любой день, когда скажешь. Без отговорок.",
+      pic: "../img/tsar.png"
+    }
+  };
+  var id = new URLSearchParams(location.search).get("k") || "kino";
+  var c = K[id] || K.kino;
+  document.getElementById("title").textContent = c.title;
+  document.getElementById("text").textContent = c.text;
+  document.getElementById("pic").src = c.pic;
+  var key = "kupon-used-" + id, t = document.getElementById("t");
+  if (localStorage.getItem(key)) t.classList.add("used");
+  document.getElementById("use").onclick = function () {
+    if (confirm("Погасить купон «" + c.title + "»? Покажи экран Игорю.")) {
+      localStorage.setItem(key, "1"); t.classList.add("used");
+    }
+  };
+</script>
+</body>
+</html>
