@@ -137,12 +137,12 @@ function start(){
       '<img src="'+IMG+'logo-check.png" style="width:70%;border-radius:50%" alt="">'+
       '<input id="ans" placeholder="Название газеты" autocomplete="off">'+
       '<button id="chk">Проверить</button>'+
-      '<p class="hint hidden" id="nope">Хм, Масючки сомневаются. Присмотрись к буквам по кругу 😉</p>');
+      '<p class="hint hidden" id="nope">Хм, Масючки сомневаются. Попробуй ещё раз 🐾</p>');
     c2.scrollIntoView({behavior:"smooth"});
     var tries = 0;
     function check(){
       var v = document.getElementById("ans").value.toLowerCase().replace(/ё/g,"е").replace(/[^а-яa-z]/g,"");
-      if (v === "чтотампомасючкам") { ok(); }
+      if (v === "чтотампомасючкам") { document.getElementById("nope").classList.add("hidden"); document.getElementById("ans").disabled = true; ok(); }
       else { tries++; c2.classList.remove("shake"); void c2.offsetWidth; c2.classList.add("shake");
              document.getElementById("nope").classList.remove("hidden");
              if (tries >= 3) document.getElementById("nope").textContent = "Масючки ждут точное название, до буквы 🐾"; }
