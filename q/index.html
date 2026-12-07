@@ -93,7 +93,7 @@ var app = document.getElementById("app");
 var s = parseInt(new URLSearchParams(location.search).get("s") || "1", 10);
 
 function el(html){ var d=document.createElement("div"); d.className="card"; d.innerHTML=html; app.appendChild(d); return d; }
-function head(){ app.innerHTML='<div class="head"><img src="'+IMG+'logo.jpg" alt=""></div>'; }
+function head(){ app.innerHTML='<div class="head"><img src="'+IMG+'logo-check.png" alt=""></div>'; }
 
 function kuponHtml(id){
   var k = KUPON[id];
@@ -134,7 +134,7 @@ function start(){
       '<img class="art" src="'+IMG+'m-detektiv.png" alt="">'+
       '<h2>Сначала проверка 🔍</h2>'+
       '<p>Каждый детектив читает свежую прессу. Как называется эта газета?</p>'+
-      '<img src="'+IMG+'logo.jpg" style="width:70%;border-radius:50%" alt="">'+
+      '<img src="'+IMG+'logo-check.png" style="width:70%;border-radius:50%" alt="">'+
       '<input id="ans" placeholder="Название газеты" autocomplete="off">'+
       '<button id="chk">Проверить</button>'+
       '<p class="hint hidden" id="nope">Хм, Масючки сомневаются. Присмотрись к буквам по кругу 😉</p>');
@@ -152,14 +152,20 @@ function start(){
     function ok(){
       document.getElementById("chk").disabled = true;
       var c3 = el(
+        '<img class="art" src="'+IMG+'m-muzyka.png" alt="">'+
         '<h2>Детектив подтверждён! 🕵️‍♀️</h2>'+
-        '<p>Расследованию нужна музыка. Включай и начинай поиски.</p>'+ musicButton() +
-        '<div class="paws">🐾 🐾 🐾</div>'+
-        '<h2>Улика №1</h2>'+
-        '<img class="photo" src="'+IMG+'tainik-1.jpg" alt="">'+
-        '<p>Масючки были здесь. Узнаёшь это место?</p>'+
-        '<p class="hint">В каждом тайнике лежит вкусняшка и полароид. Сканируй QR на обороте.</p>');
+        '<p>Но без музыки расследование не начинается. Попроси Главного Масика включить музыку на колонке.</p>'+
+        '<button id="music">🎶 Музыка играет!</button>');
       c3.scrollIntoView({behavior:"smooth"});
+      document.getElementById("music").onclick = function(){
+        this.disabled = true;
+        var c4 = el(
+          '<h2>Улика №1</h2>'+
+          '<img class="photo" src="'+IMG+'tainik-1.jpg" alt="">'+
+          '<p>Масючки были здесь. Узнаёшь это место?</p>'+
+          '<p class="hint">В каждом тайнике лежит вкусняшка и полароид. Сканируй QR на обороте.</p>');
+        c4.scrollIntoView({behavior:"smooth"});
+      };
     }
   };
 }
@@ -187,7 +193,7 @@ function finale(){
   el('<img class="art" src="'+IMG+'m-privet.png" alt="">'+
      '<h2>Последнее задание</h2>'+
      '<p>Бери сливочное пиво и наши фотки и найди Котяток. А фотки, если захочешь, можно повесить на гирлянду 😉</p>');
-  el('<h2>Наша песня 🎵</h2><audio controls src="'+SONG+'"></audio>');
+  el('<h2>Наша песня 🎵</h2><audio controls src="'+SONG+'"></audio>'+(PLAYLIST ? '<p><a class="btn green" target="_blank" href="'+PLAYLIST+'">Весь наш плейлист</a></p>' : ''));
 }
 
 if (s === 1) start();
