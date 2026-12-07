@@ -109,7 +109,7 @@ var BACK = {
   // Таиланд
   4: "Я счастлив именно с тобой разделить момент, когда стал смотреть на жизнь по-другому, шире, и воспринимать нас с тобой как путешественников и пилигримов (пусть не сейчас, но в будущем обязательно).",
   // поцелуй
-  5: "Просто люблю. Люблю с большой буквы.",
+  5: "Просто Люблю.",
   // Новый год
   6: "Мне очень нравится то, какой любовью, искренностью и теплом пропитано это фото. Я тебя очень люблю."
 };
@@ -146,11 +146,11 @@ function kuponHtml(id){
 }
 function markKupons(){
   for (var id in KUPON){ var t=document.getElementById("tk-"+id);
-    if (t && localStorage.getItem("kupon-used-"+id)) t.classList.add("used"); }
+    if (t && localStorage.getItem("kupon-v2-used-"+id)) t.classList.add("used"); }
 }
 window.useKupon = function(id){
   if (confirm("Погасить купон «"+KUPON[id].title+"»? Покажи экран Котяткам.")){
-    localStorage.setItem("kupon-used-"+id,"1"); markKupons();
+    localStorage.setItem("kupon-v2-used-"+id,"1"); markKupons();
   }
 };
 
