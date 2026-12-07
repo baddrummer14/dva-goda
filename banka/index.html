@@ -83,23 +83,17 @@
   <section id="p2" class="hidden">
     <div class="card">
       <h2>Книга претензий</h2>
-      <p class="hint">Пиши как есть, со всеми словами. Это остаётся только в этом телефоне.</p>
+      <p>Как это работает, в три шага:</p>
+      <ol>
+        <li><b>Выпусти пар.</b> Пиши как есть, со злостью и всеми словами. Это видишь только ты.</li>
+        <li><b>Остынь.</b> Через час рядом с записью появится кнопка «Разобрать на спокойную голову». Она откроет Claude в твоём аккаунте. Он задаст пару вопросов и поможет понять, что тебя на самом деле задело и чего ты хочешь. Этот чат тоже видишь только ты.</li>
+        <li><b>Скажи.</b> Когда слова готовы, отправляешь их <span class="toName"></span>, и обсуждаете вместе.</li>
+      </ol>
       <textarea id="bad" placeholder="Меня бесит, что..."></textarea>
-      <button class="ghost" id="saveBad">Просто записать</button>
-      <button id="calm">Сделать спокойную версию</button>
-      <div id="calmBox" class="hidden">
-        <ol>
-          <li>Сейчас откроется Claude в твоём аккаунте, текст уже скопирован. Этот чат видишь только ты.</li>
-          <li>Если поле пустое, вставь (долгое нажатие → Вставить) и отправь.</li>
-          <li>Спокойную версию вставь сюда и поправь, если хочешь:</li>
-        </ol>
-        <textarea id="calmText" placeholder="Спокойная версия"></textarea>
-        <button class="green" id="send"></button>
-        <p class="hint">Уйдёт в «Баночку Масючков», чтобы обсудить вместе.</p>
-      </div>
+      <button id="saveBad">Записать</button>
     </div>
     <div class="card">
-      <h2>Записанное</h2>
+      <h2>Мои записи</h2>
       <div id="badList"></div>
     </div>
   </section>
@@ -127,7 +121,8 @@ function setWho(w){
   document.getElementById("lock").innerHTML =
     "🔒 <b>"+p.other+" не увидит, что ты здесь пишешь, пока ты "+p.self+" не нажмёшь «Отправить».</b> "+
     "Записи хранятся только в твоём телефоне.";
-  document.getElementById("send").textContent = "Отправить " + p.to + " на обсуждение 💬";
+  [].forEach.call(document.querySelectorAll(".toName"), function(e){ e.textContent = p.to; });
+  if (typeof renderBad === "function") renderBad();
 }
 document.getElementById("w1").onclick = function(){ setWho("mikro"); };
 document.getElementById("w2").onclick = function(){ setWho("glav"); };
@@ -146,7 +141,7 @@ document.getElementById("tb2").onclick = function(){ tab(2); };
 
 // Отправка в Telegram: открывается выбор чата, текст уже вставлен
 function sendTG(text){
-  try { navigator.clipboard.writeText(text); } catch(e){}
+  try { navigator.clipboard.writeText(text).catch(function(){}); } catch(e){}
   location.href = "tg://msg?text=" + encodeURIComponent(text);
   setTimeout(function(){
     if (!document.hidden) window.open("https://t.me/share/url?url=" + encodeURIComponent("🍯") + "&text=" + encodeURIComponent(text), "_blank");
@@ -166,34 +161,56 @@ document.getElementById("pick").onclick = function(){
   box.innerHTML = '<div class="note">'+esc(x.t)+'<small>'+x.d+'</small></div>';
 };
 
+// Книга претензий: записал → остыл (COOL минут) → разобрал с Claude → отправил
+var COOL = 60;
+function minsLeft(x){ return Math.ceil((x.ts + COOL*60000 - Date.now()) / 60000); }
 function renderBad(){
-  var a = load(B), box = document.getElementById("badList");
+  var a = load(B), box = document.getElementById("badList"), p = P[who()];
   if (!a.length){ box.innerHTML = '<p class="hint">Пока пусто. И хорошо 🙂</p>'; return; }
-  box.innerHTML = a.slice().reverse().map(function(x){
-    return '<div class="note">'+esc(x.t)+'<small>'+x.d+(x.sent?' · отправлено на обсуждение ✓':'')+'</small></div>'; }).join("");
+  var html = "";
+  for (var i = a.length - 1; i >= 0; i--){
+    var x = a[i], st = "";
+    if (x.done) st = '<small>'+x.d+' · отправлено, обсуждаете вместе ✓</small>';
+    else if (x.gone) st = '<small>'+x.d+' · уже не важно ✓</small>';
+    else if (x.ts && minsLeft(x) > 0)
+      st = '<small>'+x.d+' · остываем. Разобрать можно через '+minsLeft(x)+' мин.</small>'+
+           '<button class="ghost" onclick="gone('+i+')">Уже не злюсь</button>';
+    else if (!x.open)
+      st = '<small>'+x.d+'</small><button onclick="talk('+i+')">Разобрать на спокойную голову</button>'+
+           '<button class="ghost" onclick="gone('+i+')">Уже не злюсь</button>';
+    else
+      st = '<small>'+x.d+'</small><p class="hint">Claude открылся в соседней вкладке, текст уже скопирован. Если поле там пустое, вставь его (долгое нажатие → Вставить). Когда поймёшь, что хочешь сказать, впиши сюда:</p>'+
+           '<textarea id="say'+i+'" placeholder="Что я хочу сказать"></textarea>'+
+           '<button class="green" onclick="say('+i+')">Отправить '+p.to+' 💬</button>'+
+           '<button class="ghost" onclick="talk('+i+')">Открыть Claude ещё раз</button>';
+    html += '<div class="note">'+esc(x.t)+st+'</div>';
+  }
+  box.innerHTML = html;
 }
+setInterval(renderBad, 60000);
 renderBad();
-function addBad(){ var t = document.getElementById("bad").value.trim(); if (!t) return null;
-  var a = load(B); a.push({t:t, d:day()}); save(B,a); renderBad(); return t; }
-document.getElementById("saveBad").onclick = function(){ if (addBad()) document.getElementById("bad").value = ""; };
 
-document.getElementById("calm").onclick = function(){
+document.getElementById("saveBad").onclick = function(){
   var t = document.getElementById("bad").value.trim(); if (!t) return;
-  addBad();
-  var partner = who()==="mikro" ? "мужу" : "жене";
-  var prompt = "Помоги переписать мою претензию к " + partner + " спокойно и по-доброму, чтобы меня услышали, а не начали защищаться. " +
-    "Сохрани суть, убери обвинения и ругательства. Скажи через «мне неприятно, когда...» и закончи одной конкретной просьбой. " +
-    "2–4 предложения, живым языком, от моего лица. Вот что меня бесит:\n\n" + t;
-  try { navigator.clipboard.writeText(prompt); } catch(e){}
-  document.getElementById("calmBox").classList.remove("hidden");
+  var a = load(B); a.push({t:t, d:day(), ts:Date.now()}); save(B,a);
+  document.getElementById("bad").value = ""; renderBad();
+};
+window.gone = function(i){ var a = load(B); a[i].gone = true; save(B,a); renderBad(); };
+window.talk = function(i){
+  var a = load(B), x = a[i], m = who()==="mikro";
+  var prompt = "Я раньше " + (m ? "записала" : "записал") + " претензию к " + (m ? "мужу" : "жене") +
+    ", когда " + (m ? "была" : "был") + " на эмоциях. Сейчас хочу разобраться на спокойную голову. " +
+    "Задай мне 2–3 вопроса, по одному за раз: что меня на самом деле задело и чего я хочу. " +
+    "Потом помоги сформулировать, как сказать " + (m ? "ему" : "ей") + " спокойно: через «мне неприятно, когда...» и одна конкретная просьба, " +
+    "2–4 предложения, живым языком, от моего лица. Вот запись:\n\n" + x.t;
+  try { navigator.clipboard.writeText(prompt).catch(function(){}); } catch(e){}
+  x.open = true; save(B,a); renderBad();
   window.open("https://claude.ai/new?q=" + encodeURIComponent(prompt), "_blank");
 };
-document.getElementById("send").onclick = function(){
-  var t = document.getElementById("calmText").value.trim(); if (!t) return;
-  var a = load(B); if (a.length) { a[a.length-1].sent = true; save(B,a); } renderBad();
+window.say = function(i){
+  var t = (document.getElementById("say"+i).value || "").trim(); if (!t) return;
+  var a = load(B); a[i].done = true; save(B,a); renderBad();
   sendTG("📕 Хочу обсудить (от " + P[who()].from + "):\n\n" + t);
-  document.getElementById("bad").value = ""; document.getElementById("calmText").value = "";
-  document.getElementById("calmBox").classList.add("hidden");
 };
 </script>
 </body>
