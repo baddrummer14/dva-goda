@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Баночка хорошего 🍯</title>
+<style>
+  :root { --ink:#4a3428; --soft:#8a6a58; --bg:#f6ead8; --card:#fffaf2; --pink:#e98a8a; --green:#8fae86; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; }
+  body { background:var(--bg); color:var(--ink);
+         font-family:"Comic Sans MS","Segoe Print","Segoe UI",system-ui,sans-serif;
+         display:flex; justify-content:center; padding:18px 16px 60px; min-height:100vh; }
+  main { width:100%; max-width:420px; }
+  .card { background:var(--card); border-radius:28px; padding:20px 18px 22px; margin:14px 0;
+          box-shadow:0 6px 22px rgba(120,80,50,.12); text-align:center; }
+  h1 { font-size:27px; margin:4px 0 8px; } h2 { font-size:21px; margin:4px 0 8px; }
+  p { font-size:17px; line-height:1.5; margin:0 0 10px; }
+  .art { width:80%; max-width:300px; display:block; margin:0 auto 6px; }
+  .tabs { display:flex; gap:8px; margin:10px 0 0; }
+  .tab { flex:1; font:inherit; font-size:16px; padding:11px 6px; border-radius:16px; border:0; cursor:pointer;
+         background:#efdcc6; color:var(--ink); }
+  .tab.on { background:var(--pink); color:#fff; }
+  textarea { font:inherit; font-size:17px; width:100%; min-height:110px; padding:12px 14px; border-radius:16px;
+             border:2px solid #e6d2bd; background:#fff; color:var(--ink); margin:6px 0 8px; resize:vertical; }
+  button, .btn { font:inherit; font-size:17px; color:#fff; background:var(--pink); border:0; border-radius:999px;
+          padding:11px 20px; cursor:pointer; margin:5px 3px; text-decoration:none; display:inline-block;
+          box-shadow:0 4px 0 #c96e6e; }
+  .green { background:var(--green); box-shadow:0 4px 0 #6f8d67; }
+  .ghost { background:#efdcc6; color:var(--ink); box-shadow:none; }
+  .note { background:#fff6e0; border-radius:16px; padding:14px; margin:10px 0; font-size:17px; text-align:left;
+          box-shadow:2px 3px 0 #ecd6b4; transform:rotate(-.6deg); }
+  .note small { display:block; color:var(--soft); font-size:13px; margin-top:6px; }
+  .count { font-size:15px; color:var(--soft); }
+  .hint { font-size:14px; color:var(--soft); }
+  .hidden { display:none !important; }
+  ol { text-align:left; font-size:16px; line-height:1.5; padding-left:22px; margin:6px 0 10px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <img class="art" src="../img/m-banka.png" alt="">
+    <h1>Баночка хорошего</h1>
+    <p>Подарок от Масючков. Сюда складываем хорошее друг про друга, а если что-то бесит, для этого есть книга претензий.</p>
+    <div class="tabs">
+      <button class="tab on" id="tb1">🍯 Хорошее</button>
+      <button class="tab" id="tb2">📕 Претензии</button>
+    </div>
+  </div>
+
+  <!-- БАНОЧКА -->
+  <section id="p1">
+    <div class="card">
+      <h2>Положить в баночку</h2>
+      <p class="hint">За что спасибо, что было приятно, что вспомнилось.</p>
+      <textarea id="good" placeholder="Сегодня Котятки..."></textarea>
+      <button id="addGood">Положить 💛</button>
+      <p class="count" id="cnt"></p>
+      <button class="green" id="pick">Достать записку</button>
+      <div id="picked"></div>
+    </div>
+  </section>
+
+  <!-- КНИГА ПРЕТЕНЗИЙ -->
+  <section id="p2" class="hidden">
+    <div class="card">
+      <h2>Книга претензий</h2>
+      <p class="hint">Пиши как есть, со всеми словами. Это видишь только ты, хранится только в этом телефоне.</p>
+      <textarea id="bad" placeholder="Меня бесит, что..."></textarea>
+      <button class="ghost" id="saveBad">Просто записать</button>
+      <button id="calm">Сделать спокойную версию</button>
+      <div id="calmBox" class="hidden">
+        <ol>
+          <li>Сейчас откроется Claude, текст уже скопирован.</li>
+          <li>Если поле пустое, вставь (долгое нажатие → Вставить) и отправь.</li>
+          <li>Спокойную версию вставь сюда:</li>
+        </ol>
+        <textarea id="calmText" placeholder="Спокойная версия"></textarea>
+        <button class="green" id="send">Отправить Котяткам 💌</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Записанное</h2>
+      <div id="badList"><p class="hint">Пока пусто. И хорошо 🙂</p></div>
+    </div>
+  </section>
+</main>
+<script>
+var G = "banka-good", B = "banka-bad";
+function load(k){ try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch(e){ return []; } }
+function save(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
+function day(){ return new Date().toLocaleDateString("ru-RU"); }
+function esc(s){ return s.replace(/[&<>]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]; }); }
+
+function tab(n){
+  document.getElementById("p1").classList.toggle("hidden", n!==1);
+  document.getElementById("p2").classList.toggle("hidden", n!==2);
+  document.getElementById("tb1").classList.toggle("on", n===1);
+  document.getElementById("tb2").classList.toggle("on", n===2);
+}
+document.getElementById("tb1").onclick = function(){ tab(1); };
+document.getElementById("tb2").onclick = function(){ tab(2); };
+
+function count(){ var n = load(G).length;
+  document.getElementById("cnt").textContent = n ? "В баночке записок: " + n : "Баночка пока пустая"; }
+count();
+
+document.getElementById("addGood").onclick = function(){
+  var t = document.getElementById("good").value.trim(); if (!t) return;
+  var a = load(G); a.push({t:t, d:day()}); save(G,a);
+  document.getElementById("good").value = ""; count();
+  document.getElementById("picked").innerHTML = '<div class="note">'+esc(t)+'<small>'+day()+'</small></div>'+
+    '<a class="btn green" target="_blank" href="'+tg("В нашу баночку хорошего 🍯\n\n"+t)+'">Отправить Котяткам 💌</a>';
+};
+document.getElementById("pick").onclick = function(){
+  var a = load(G), box = document.getElementById("picked");
+  if (!a.length){ box.innerHTML = '<p class="hint">Сначала положи что-нибудь 🙂</p>'; return; }
+  var x = a[Math.floor(Math.random()*a.length)];
+  box.innerHTML = '<div class="note">'+esc(x.t)+'<small>'+x.d+'</small></div>';
+};
+
+function tg(text){ return "https://t.me/share/url?url=" + encodeURIComponent(" ") + "&text=" + encodeURIComponent(text); }
+
+function renderBad(){
+  var a = load(B), box = document.getElementById("badList");
+  if (!a.length){ box.innerHTML = '<p class="hint">Пока пусто. И хорошо 🙂</p>'; return; }
+  box.innerHTML = a.slice().reverse().map(function(x){
+    return '<div class="note">'+esc(x.t)+'<small>'+x.d+(x.sent?' · отправлено спокойно ✓':'')+'</small></div>'; }).join("");
+}
+renderBad();
+function addBad(){ var t = document.getElementById("bad").value.trim(); if (!t) return null;
+  var a = load(B); a.push({t:t, d:day()}); save(B,a); renderBad(); return t; }
+
+document.getElementById("saveBad").onclick = function(){ if (addBad()) document.getElementById("bad").value = ""; };
+
+document.getElementById("calm").onclick = function(){
+  var t = document.getElementById("bad").value.trim(); if (!t) return;
+  addBad();
+  var prompt = "Помоги переписать мою претензию к мужу спокойно и по-доброму, чтобы он услышал, а не защищался. " +
+    "Сохрани суть, убери обвинения и ругательства. Скажи через «мне неприятно, когда...» и закончи одной конкретной просьбой. " +
+    "2–4 предложения, живым языком, от моего лица. Вот что меня бесит:\n\n" + t;
+  try { navigator.clipboard.writeText(prompt); } catch(e){}
+  document.getElementById("calmBox").classList.remove("hidden");
+  window.open("https://claude.ai/new?q=" + encodeURIComponent(prompt), "_blank");
+};
+
+document.getElementById("send").onclick = function(){
+  var t = document.getElementById("calmText").value.trim(); if (!t) return;
+  var a = load(B); if (a.length) { a[a.length-1].sent = true; save(B,a); } renderBad();
+  window.open(tg("📕 Из книги претензий (спокойная версия):\n\n" + t), "_blank");
+  document.getElementById("bad").value = ""; document.getElementById("calmText").value = "";
+  document.getElementById("calmBox").classList.add("hidden");
+};
+</script>
+</body>
+</html>

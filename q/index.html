@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Что там по Масючкам? 🐾</title>
+<style>
+  :root { --ink:#4a3428; --soft:#8a6a58; --bg:#f6ead8; --card:#fffaf2; --pink:#e98a8a; --green:#8fae86; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; }
+  body {
+    background: var(--bg) radial-gradient(circle at 20% 0%, #fff6ea 0, transparent 55%);
+    color:var(--ink); font-family:"Comic Sans MS","Segoe Print","Segoe UI",system-ui,sans-serif;
+    display:flex; justify-content:center; padding:18px 16px 60px; min-height:100vh;
+  }
+  main { width:100%; max-width:420px; }
+  .head { text-align:center; margin:0 0 6px; }
+  .head img { width:92px; border-radius:50%; box-shadow:0 4px 14px rgba(120,80,50,.18); }
+  .card {
+    background:var(--card); border-radius:28px; padding:22px 20px 24px; margin:16px 0;
+    box-shadow:0 6px 22px rgba(120,80,50,.12); text-align:center;
+    animation: pop .55s cubic-bezier(.2,1.35,.4,1) both;
+  }
+  @keyframes pop { from { transform:translateY(14px) scale(.96); opacity:0; } }
+  h1 { font-size:28px; margin:6px 0 10px; line-height:1.15; }
+  h2 { font-size:22px; margin:4px 0 10px; }
+  p { font-size:18px; line-height:1.5; margin:0 0 12px; }
+  .art { width:88%; max-width:320px; display:block; margin:4px auto 8px; }
+  .photo { width:100%; border-radius:20px; display:block; margin:8px 0 6px;
+           border:6px solid #fff; box-shadow:0 6px 18px rgba(0,0,0,.15); transform:rotate(-1.2deg); }
+  .hint { font-size:15px; color:var(--soft); }
+  button, .btn {
+    font:inherit; font-size:19px; color:#fff; background:var(--pink); border:0; border-radius:999px;
+    padding:13px 26px; cursor:pointer; text-decoration:none; display:inline-block; margin:6px 4px;
+    box-shadow:0 4px 0 #c96e6e;
+  }
+  button:active, .btn:active { transform:translateY(3px); box-shadow:0 1px 0 #c96e6e; }
+  .btn.green { background:var(--green); box-shadow:0 4px 0 #6f8d67; }
+  input {
+    font:inherit; font-size:19px; width:100%; padding:12px 16px; border-radius:16px;
+    border:2px solid #e6d2bd; background:#fff; color:var(--ink); margin:6px 0 10px; text-align:center;
+  }
+  .paws { font-size:20px; letter-spacing:8px; opacity:.55; margin:4px 0; }
+  .hidden { display:none !important; }
+  .shake { animation: shake .4s; }
+  @keyframes shake { 25%{transform:translateX(-8px)} 50%{transform:translateX(8px)} 75%{transform:translateX(-4px)} }
+  /* купон */
+  .ticket { position:relative; background:#fff; border:3px dashed #e3b9a8; border-radius:22px;
+            padding:16px 16px 18px; margin:12px 0 4px; overflow:hidden; }
+  .ticket .label { font-size:13px; letter-spacing:.2em; text-transform:uppercase; color:var(--soft); }
+  .ticket h3 { font-size:26px; margin:6px 0 6px; color:#d0605a; }
+  .ticket .small { font-size:14px; color:var(--soft); margin:6px 0 10px; }
+  .stamp { position:absolute; top:44%; left:50%; transform:translate(-50%,-50%) rotate(-14deg);
+           border:5px solid #d0605a; color:#d0605a; border-radius:14px; font-size:30px; font-weight:bold;
+           padding:4px 16px; background:rgba(255,255,255,.88); display:none; }
+  .ticket.used .stamp { display:block; }
+  .ticket.used button { display:none; }
+  audio { width:100%; margin:8px 0; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="../links.js"></script>
+<script>
+// ============ НАСТРОЙКИ ============
+// Ссылка на плейлист. Пусто = кнопка просто включит нашу песню здесь.
+var PLAYLIST = (window.PLAYLIST || "");
+var SONG = "../audio/paint-with-me.mp3";
+var IMG = "../img/";
+
+var KUPON = {
+  kino:    { title:"Вечер кино",  text:"Фильм выбираешь ты. Плед, вкусняшки и я прилагаются." },
+  massazh: { title:"Массаж",      text:"Массаж в любой день, когда скажешь. Без отговорок." },
+  poezdka: { title:"Путешествие", text:"Едем вдвоём в соседний город на целый день. Город выбираешь ты." }
+};
+
+// Шаги. s = номер QR-кода.
+// Тайники: 1 тумба под ТВ, 2 пакет у кровати, 3 ящик в ванной, 4 шкаф, 5 кладовка (пиво и фото).
+var STEPS = {
+  2: { found:"Тайник №1 найден! 🐾", art:"m-kupon.png", kupon:"kino", next:"tainik-2.jpg",
+       nextText:"Масючки побежали дальше. Узнаёшь это место?" },
+  3: { found:"Тайник №2 найден! 🐾", art:"m-banka.png", banka:true, next:"tainik-3.jpg",
+       nextText:"Следы ведут туда, где пахнет полотенцами..." },
+  4: { found:"Тайник №3 найден! 🐾", art:"m-kupon.png", kupon:"massazh", next:"tainik-4.jpg",
+       nextText:"Масючки машут тебе отсюда. Где это?" },
+  5: { found:"Тайник №4 найден! 🐾", art:"m-kupon.png", kupon:"poezdka", next:"tainik-5.jpg",
+       nextText:"Остался последний и самый главный тайник. Масючки взяли фонарик, значит там темно..." }
+};
+// ===================================
+
+var app = document.getElementById("app");
+var s = parseInt(new URLSearchParams(location.search).get("s") || "1", 10);
+
+function el(html){ var d=document.createElement("div"); d.className="card"; d.innerHTML=html; app.appendChild(d); return d; }
+function head(){ app.innerHTML='<div class="head"><img src="'+IMG+'logo.jpg" alt=""></div>'; }
+
+function kuponHtml(id){
+  var k = KUPON[id];
+  return '<div class="ticket" id="tk-'+id+'"><div class="label">Купон</div><h3>'+k.title+'</h3>'+
+    '<p>'+k.text+'</p><div class="small">Предъявить Котяткам. Срок действия: всегда.</div>'+
+    '<button onclick="useKupon(\''+id+'\')">Погасить купон</button><div class="stamp">ПОГАШЕНО</div></div>';
+}
+function markKupons(){
+  for (var id in KUPON){ var t=document.getElementById("tk-"+id);
+    if (t && localStorage.getItem("kupon-used-"+id)) t.classList.add("used"); }
+}
+window.useKupon = function(id){
+  if (confirm("Погасить купон «"+KUPON[id].title+"»? Покажи экран Котяткам.")){
+    localStorage.setItem("kupon-used-"+id,"1"); markKupons();
+  }
+};
+
+function musicButton(){
+  if (PLAYLIST) return '<a class="btn green" href="'+PLAYLIST+'" target="_blank">🎵 Включить музыку</a>';
+  return '<button class="green" onclick="var a=document.getElementById(\'song\');a.classList.remove(\'hidden\');a.play()">🎵 Включить музыку</button>'+
+         '<audio id="song" class="hidden" controls src="'+SONG+'"></audio>';
+}
+
+function start(){
+  head();
+  var c1 = el(
+    '<img class="art" src="'+IMG+'m-privet.png" alt="">'+
+    '<h1>Тссс... 🤫</h1>'+
+    '<p>Сегодня ночью в дом пробрались Микромасючки.</p>'+
+    '<p>Они узнали, что у Масика и Микромасика <b>два года</b>, и решили, что без подарков такой день оставлять нельзя.</p>'+
+    '<p>Масючки спрятали по дому сюрпризы и оставили следы лапок. Найти их сможет только настоящий масюнский детектив.</p>'+
+    '<div class="paws">🐾 🐾 🐾</div>'+
+    '<h2>Вы масюнский детектив?</h2>'+
+    '<button id="yes">Да, это я!</button>');
+  document.getElementById("yes").onclick = function(){
+    this.disabled = true;
+    var c2 = el(
+      '<img class="art" src="'+IMG+'m-detektiv.png" alt="">'+
+      '<h2>Сначала проверка 🔍</h2>'+
+      '<p>Каждый детектив читает свежую прессу. Как называется эта газета?</p>'+
+      '<img src="'+IMG+'logo.jpg" style="width:70%;border-radius:50%" alt="">'+
+      '<input id="ans" placeholder="Название газеты" autocomplete="off">'+
+      '<button id="chk">Проверить</button>'+
+      '<p class="hint hidden" id="nope">Хм, Масючки сомневаются. Присмотрись к буквам по кругу 😉</p>');
+    c2.scrollIntoView({behavior:"smooth"});
+    var tries = 0;
+    function check(){
+      var v = document.getElementById("ans").value.toLowerCase().replace(/ё/g,"е").replace(/[^а-яa-z]/g,"");
+      if (v === "чтотампомасючкам") { ok(); }
+      else { tries++; c2.classList.remove("shake"); void c2.offsetWidth; c2.classList.add("shake");
+             document.getElementById("nope").classList.remove("hidden");
+             if (tries >= 3) document.getElementById("nope").textContent = "Масючки ждут точное название, до буквы 🐾"; }
+    }
+    document.getElementById("chk").onclick = check;
+    document.getElementById("ans").onkeydown = function(e){ if(e.key==="Enter") check(); };
+    function ok(){
+      document.getElementById("chk").disabled = true;
+      var c3 = el(
+        '<h2>Детектив подтверждён! 🕵️‍♀️</h2>'+
+        '<p>Расследованию нужна музыка. Включай и начинай поиски.</p>'+ musicButton() +
+        '<div class="paws">🐾 🐾 🐾</div>'+
+        '<h2>Улика №1</h2>'+
+        '<img class="photo" src="'+IMG+'tainik-1.jpg" alt="">'+
+        '<p>Масючки были здесь. Узнаёшь это место?</p>'+
+        '<p class="hint">В каждом тайнике лежит вкусняшка и полароид. Сканируй QR на обороте.</p>');
+      c3.scrollIntoView({behavior:"smooth"});
+    }
+  };
+}
+
+function step(n){
+  var st = STEPS[n]; head();
+  el('<img class="art" src="'+IMG+st.art+'" alt="">'+
+     '<h1>'+st.found+'</h1>'+
+     '<p>Вкусняшка твоя, полароид вешай на гирлянду.</p>'+
+     (st.kupon ? '<p>А ещё Масючки оставили тут купон:</p>'+kuponHtml(st.kupon) : '')+
+     (st.banka ? '<p>А ещё Масючки оставили вам <b>Баночку хорошего</b>. Складывайте туда всё хорошее друг про друга. А если что-то бесит, там есть книга претензий: пишешь как есть, а Котяткам уходит спокойная версия.</p>'+
+                 '<a class="btn" href="../banka/">Открыть баночку</a>' : ''));
+  el('<h2>Следующая улика</h2>'+
+     '<img class="photo" src="'+IMG+st.next+'" alt="">'+
+     '<p>'+st.nextText+'</p>');
+  markKupons();
+}
+
+function finale(){
+  head();
+  el('<img class="art" src="'+IMG+'m-obnimashki.png" alt="">'+
+     '<h1>Все тайники найдены! 🎉</h1>'+
+     '<p>Масючки официально признают тебя лучшим масюнским детективом.</p>'+
+     '<p>Два года вместе. Спасибо, что ты у меня есть 💛</p>');
+  el('<img class="art" src="'+IMG+'m-privet.png" alt="">'+
+     '<h2>Последнее задание</h2>'+
+     '<p>Бери сливочное пиво и наши фотки. Найди Котяток, и идём вместе вешать всё на гирлянду 🐾</p>');
+  el('<h2>Наша песня 🎵</h2><audio controls src="'+SONG+'"></audio>');
+}
+
+if (s === 1) start();
+else if (STEPS[s]) step(s);
+else finale();
+</script>
+</body>
+</html>
