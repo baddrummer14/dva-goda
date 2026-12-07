@@ -14,4 +14,4 @@ window.LINKS = {
 // Ссылка на плейлист в Яндекс Музыке. Пусто = кнопка включит нашу песню прямо на странице.
 window.PLAYLIST = "https://music.yandex.ru/playlists/7e63d098-6916-a559-ab33-fa0b5b1e76db";
 // Ссылка-приглашение в общий Telegram-чат «Баночка Масючков». Пусто = кнопка скрыта.
-window.BANKA_CHAT = "";
+window.BANKA_CHAT = "https://t.me/+kn3SMOZgTP43NjUy";
