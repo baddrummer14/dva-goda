@@ -18,10 +18,11 @@
   h1 { font-size:27px; margin:4px 0 8px; } h2 { font-size:21px; margin:4px 0 8px; }
   p { font-size:17px; line-height:1.5; margin:0 0 10px; }
   .art { width:80%; max-width:300px; display:block; margin:0 auto 6px; }
-  .tabs { display:flex; gap:8px; margin:10px 0 0; }
-  .tab { flex:1; font:inherit; font-size:16px; padding:11px 6px; border-radius:16px; border:0; cursor:pointer;
+  .row { display:flex; gap:8px; margin:8px 0 0; }
+  .tab { flex:1; font:inherit; font-size:15px; padding:11px 6px; border-radius:16px; border:0; cursor:pointer;
          background:#efdcc6; color:var(--ink); }
   .tab.on { background:var(--pink); color:#fff; }
+  .lock { background:#eef4ea; border-radius:18px; padding:12px 14px; font-size:15px; line-height:1.45; text-align:left; }
   textarea { font:inherit; font-size:17px; width:100%; min-height:110px; padding:12px 14px; border-radius:16px;
              border:2px solid #e6d2bd; background:#fff; color:var(--ink); margin:6px 0 8px; resize:vertical; }
   button, .btn { font:inherit; font-size:17px; color:#fff; background:var(--pink); border:0; border-radius:999px;
@@ -32,7 +33,6 @@
   .note { background:#fff6e0; border-radius:16px; padding:14px; margin:10px 0; font-size:17px; text-align:left;
           box-shadow:2px 3px 0 #ecd6b4; transform:rotate(-.6deg); }
   .note small { display:block; color:var(--soft); font-size:13px; margin-top:6px; }
-  .count { font-size:15px; color:var(--soft); }
   .hint { font-size:14px; color:var(--soft); }
   .hidden { display:none !important; }
   ol { text-align:left; font-size:16px; line-height:1.5; padding-left:22px; margin:6px 0 10px; }
@@ -44,7 +44,17 @@
     <img class="art" src="../img/m-banka.png" alt="">
     <h1>Баночка хорошего</h1>
     <p>Подарок от Масючков. Сюда складываем хорошее друг про друга, а если что-то бесит, для этого есть книга претензий.</p>
-    <div class="tabs">
+    <p class="hint">Кто сейчас пишет?</p>
+    <div class="row">
+      <button class="tab" id="w1">Микромасик</button>
+      <button class="tab" id="w2">Главный Масик</button>
+    </div>
+  </div>
+
+  <div class="card lock" id="lock"></div>
+
+  <div class="card">
+    <div class="row">
       <button class="tab on" id="tb1">🍯 Хорошее</button>
       <button class="tab" id="tb2">📕 Претензии</button>
     </div>
@@ -55,10 +65,16 @@
     <div class="card">
       <h2>Положить в баночку</h2>
       <p class="hint">За что спасибо, что было приятно, что вспомнилось.</p>
-      <textarea id="good" placeholder="Сегодня Котятки..."></textarea>
-      <button id="addGood">Положить 💛</button>
-      <p class="count" id="cnt"></p>
-      <button class="green" id="pick">Достать записку</button>
+      <textarea id="good" placeholder="Сегодня..."></textarea>
+      <button id="addGood">Положить в общую баночку 💌</button>
+      <p class="hint">Откроется Telegram: выбери чат «Баночка Масючков» и отправь.</p>
+    </div>
+    <div class="card">
+      <h2>Общая баночка</h2>
+      <p>Всё, что вы туда положили, лежит в Telegram-чате «Баночка Масючков». Открываете вместе, читаете, радуетесь.</p>
+      <a class="btn green hidden" id="chatLink" target="_blank">Открыть общую баночку</a>
+      <h2 style="margin-top:16px">Моё в этом телефоне</h2>
+      <button class="ghost" id="pick">Достать случайную записку</button>
       <div id="picked"></div>
     </div>
   </section>
@@ -67,32 +83,57 @@
   <section id="p2" class="hidden">
     <div class="card">
       <h2>Книга претензий</h2>
-      <p class="hint">Пиши как есть, со всеми словами. Это видишь только ты, хранится только в этом телефоне.</p>
+      <p class="hint">Пиши как есть, со всеми словами. Это остаётся только в этом телефоне.</p>
       <textarea id="bad" placeholder="Меня бесит, что..."></textarea>
       <button class="ghost" id="saveBad">Просто записать</button>
       <button id="calm">Сделать спокойную версию</button>
       <div id="calmBox" class="hidden">
         <ol>
-          <li>Сейчас откроется Claude, текст уже скопирован.</li>
+          <li>Сейчас откроется Claude на твоём аккаунте, текст уже скопирован. Это твой личный чат с Claude, его видишь только ты.</li>
           <li>Если поле пустое, вставь (долгое нажатие → Вставить) и отправь.</li>
-          <li>Спокойную версию вставь сюда:</li>
+          <li>Спокойную версию вставь сюда и поправь, если хочешь:</li>
         </ol>
         <textarea id="calmText" placeholder="Спокойная версия"></textarea>
-        <button class="green" id="send">Отправить Котяткам 💌</button>
+        <button class="green" id="send"></button>
+        <p class="hint">Уйдёт в «Баночку Масючков», чтобы обсудить вместе.</p>
       </div>
     </div>
     <div class="card">
       <h2>Записанное</h2>
-      <div id="badList"><p class="hint">Пока пусто. И хорошо 🙂</p></div>
+      <div id="badList"></div>
     </div>
   </section>
 </main>
+<script src="../links.js"></script>
 <script>
-var G = "banka-good", B = "banka-bad";
+var CHAT = window.BANKA_CHAT || "";
+var G = "banka-good", B = "banka-bad", W = "banka-who";
 function load(k){ try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch(e){ return []; } }
 function save(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
 function day(){ return new Date().toLocaleDateString("ru-RU"); }
 function esc(s){ return s.replace(/[&<>]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]; }); }
+
+// Кто пишет
+var P = {
+  mikro: { from:"Микромасика", other:"Игорь", to:"Котяткам" },
+  glav:  { from:"Главного Масика", other:"Настя", to:"Микромасику" }
+};
+function who(){ return localStorage.getItem(W) || "mikro"; }
+function setWho(w){
+  localStorage.setItem(W, w);
+  document.getElementById("w1").classList.toggle("on", w==="mikro");
+  document.getElementById("w2").classList.toggle("on", w==="glav");
+  var p = P[w];
+  document.getElementById("lock").innerHTML =
+    "🔒 <b>"+p.other+" никак не сможет подсмотреть, что ты здесь пишешь, пока ты не нажмёшь «Отправить».</b> "+
+    "У сайта нет сервера и базы: всё, что ты пишешь, хранится только в этом телефоне. Наружу текст уходит только по твоей кнопке: в Telegram, когда отправляешь, или в твой Claude, когда просишь спокойную версию.";
+  document.getElementById("send").textContent = "Отправить " + p.to + " на обсуждение 💬";
+}
+document.getElementById("w1").onclick = function(){ setWho("mikro"); };
+document.getElementById("w2").onclick = function(){ setWho("glav"); };
+setWho(who());
+
+if (CHAT) { var cl = document.getElementById("chatLink"); cl.href = CHAT; cl.classList.remove("hidden"); }
 
 function tab(n){
   document.getElementById("p1").classList.toggle("hidden", n!==1);
@@ -103,53 +144,54 @@ function tab(n){
 document.getElementById("tb1").onclick = function(){ tab(1); };
 document.getElementById("tb2").onclick = function(){ tab(2); };
 
-function count(){ var n = load(G).length;
-  document.getElementById("cnt").textContent = n ? "В баночке записок: " + n : "Баночка пока пустая"; }
-count();
+// Отправка в Telegram: открывается выбор чата, текст уже вставлен
+function sendTG(text){
+  try { navigator.clipboard.writeText(text); } catch(e){}
+  location.href = "tg://msg?text=" + encodeURIComponent(text);
+  setTimeout(function(){
+    if (!document.hidden) window.open("https://t.me/share/url?url=" + encodeURIComponent("🍯") + "&text=" + encodeURIComponent(text), "_blank");
+  }, 1200);
+}
 
 document.getElementById("addGood").onclick = function(){
   var t = document.getElementById("good").value.trim(); if (!t) return;
   var a = load(G); a.push({t:t, d:day()}); save(G,a);
-  document.getElementById("good").value = ""; count();
-  document.getElementById("picked").innerHTML = '<div class="note">'+esc(t)+'<small>'+day()+'</small></div>'+
-    '<a class="btn green" target="_blank" href="'+tg("В нашу баночку хорошего 🍯\n\n"+t)+'">Отправить Котяткам 💌</a>';
+  document.getElementById("good").value = "";
+  sendTG("🍯 В баночку хорошего от " + P[who()].from + ":\n\n" + t);
 };
 document.getElementById("pick").onclick = function(){
   var a = load(G), box = document.getElementById("picked");
-  if (!a.length){ box.innerHTML = '<p class="hint">Сначала положи что-нибудь 🙂</p>'; return; }
+  if (!a.length){ box.innerHTML = '<p class="hint">Пока ничего не клали с этого телефона 🙂</p>'; return; }
   var x = a[Math.floor(Math.random()*a.length)];
   box.innerHTML = '<div class="note">'+esc(x.t)+'<small>'+x.d+'</small></div>';
 };
-
-function tg(text){ return "https://t.me/share/url?url=" + encodeURIComponent(" ") + "&text=" + encodeURIComponent(text); }
 
 function renderBad(){
   var a = load(B), box = document.getElementById("badList");
   if (!a.length){ box.innerHTML = '<p class="hint">Пока пусто. И хорошо 🙂</p>'; return; }
   box.innerHTML = a.slice().reverse().map(function(x){
-    return '<div class="note">'+esc(x.t)+'<small>'+x.d+(x.sent?' · отправлено спокойно ✓':'')+'</small></div>'; }).join("");
+    return '<div class="note">'+esc(x.t)+'<small>'+x.d+(x.sent?' · отправлено на обсуждение ✓':'')+'</small></div>'; }).join("");
 }
 renderBad();
 function addBad(){ var t = document.getElementById("bad").value.trim(); if (!t) return null;
   var a = load(B); a.push({t:t, d:day()}); save(B,a); renderBad(); return t; }
-
 document.getElementById("saveBad").onclick = function(){ if (addBad()) document.getElementById("bad").value = ""; };
 
 document.getElementById("calm").onclick = function(){
   var t = document.getElementById("bad").value.trim(); if (!t) return;
   addBad();
-  var prompt = "Помоги переписать мою претензию к мужу спокойно и по-доброму, чтобы он услышал, а не защищался. " +
+  var partner = who()==="mikro" ? "мужу" : "жене";
+  var prompt = "Помоги переписать мою претензию к " + partner + " спокойно и по-доброму, чтобы меня услышали, а не начали защищаться. " +
     "Сохрани суть, убери обвинения и ругательства. Скажи через «мне неприятно, когда...» и закончи одной конкретной просьбой. " +
     "2–4 предложения, живым языком, от моего лица. Вот что меня бесит:\n\n" + t;
   try { navigator.clipboard.writeText(prompt); } catch(e){}
   document.getElementById("calmBox").classList.remove("hidden");
   window.open("https://claude.ai/new?q=" + encodeURIComponent(prompt), "_blank");
 };
-
 document.getElementById("send").onclick = function(){
   var t = document.getElementById("calmText").value.trim(); if (!t) return;
   var a = load(B); if (a.length) { a[a.length-1].sent = true; save(B,a); } renderBad();
-  window.open(tg("📕 Из книги претензий (спокойная версия):\n\n" + t), "_blank");
+  sendTG("📕 Хочу обсудить (от " + P[who()].from + "):\n\n" + t);
   document.getElementById("bad").value = ""; document.getElementById("calmText").value = "";
   document.getElementById("calmBox").classList.add("hidden");
 };
