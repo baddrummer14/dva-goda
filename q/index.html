@@ -154,8 +154,9 @@ function start(){
       var c3 = el(
         '<img class="art" src="'+IMG+'m-muzyka.png" alt="">'+
         '<h2>Детектив подтверждён! 🕵️‍♀️</h2>'+
-        '<p>Но без музыки расследование не начинается. Попроси Главного Масика включить музыку на колонке.</p>'+
-        '<button id="music">🎶 Музыка играет!</button>');
+        '<p>Но без музыки расследование не начинается. Включай наш плейлист и возвращайся сюда.</p>'+
+        (PLAYLIST ? '<a class="btn green" target="_blank" href="'+PLAYLIST+'">🎵 Открыть плейлист</a><br>' : '')+
+        '<button id="music">🎶 Музыка включена!</button>');
       c3.scrollIntoView({behavior:"smooth"});
       document.getElementById("music").onclick = function(){
         this.disabled = true;
