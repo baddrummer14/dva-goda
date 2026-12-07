@@ -89,7 +89,7 @@
       <button id="calm">Сделать спокойную версию</button>
       <div id="calmBox" class="hidden">
         <ol>
-          <li>Сейчас откроется Claude на твоём аккаунте, текст уже скопирован. Это твой личный чат с Claude, его видишь только ты.</li>
+          <li>Сейчас откроется Claude в твоём аккаунте, текст уже скопирован. Этот чат видишь только ты.</li>
           <li>Если поле пустое, вставь (долгое нажатие → Вставить) и отправь.</li>
           <li>Спокойную версию вставь сюда и поправь, если хочешь:</li>
         </ol>
@@ -115,8 +115,8 @@ function esc(s){ return s.replace(/[&<>]/g, function(c){ return {"&":"&amp;","<"
 
 // Кто пишет
 var P = {
-  mikro: { from:"Микромасика", other:"Игорь", to:"Котяткам" },
-  glav:  { from:"Главного Масика", other:"Настя", to:"Микромасику" }
+  mikro: { from:"Микромасика", other:"Игорь", to:"Котяткам", self:"сама" },
+  glav:  { from:"Главного Масика", other:"Настя", to:"Микромасику", self:"сам" }
 };
 function who(){ return localStorage.getItem(W) || "mikro"; }
 function setWho(w){
@@ -125,8 +125,8 @@ function setWho(w){
   document.getElementById("w2").classList.toggle("on", w==="glav");
   var p = P[w];
   document.getElementById("lock").innerHTML =
-    "🔒 <b>"+p.other+" никак не сможет подсмотреть, что ты здесь пишешь, пока ты не нажмёшь «Отправить».</b> "+
-    "У сайта нет сервера и базы: всё, что ты пишешь, хранится только в этом телефоне. Наружу текст уходит только по твоей кнопке: в Telegram, когда отправляешь, или в твой Claude, когда просишь спокойную версию.";
+    "🔒 <b>"+p.other+" не увидит, что ты здесь пишешь, пока ты "+p.self+" не нажмёшь «Отправить».</b> "+
+    "Записи хранятся только в твоём телефоне.";
   document.getElementById("send").textContent = "Отправить " + p.to + " на обсуждение 💬";
 }
 document.getElementById("w1").onclick = function(){ setWho("mikro"); };
